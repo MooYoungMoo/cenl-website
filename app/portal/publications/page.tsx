@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Image as ImageIcon, Plus, Search } from "lucide-react";
 import { PortalShell } from "@/components/portal-shell";
+import { ConferenceManagement } from "@/components/conference-management";
 import { getContributionLabel } from "@/components/publication-author-tools";
 import {
   canManageWebsiteSection,
@@ -274,6 +275,7 @@ async function uploadPublicationImageToStorage(file: File, folderId: string) {
 }
 
 export default function PortalPublicationsPage() {
+  const [activeSection, setActiveSection] = useState<"journal" | "conference">("journal");
   const [role, setRole] = useState<string | null>(null);
   const [enabledWebsiteSections, setEnabledWebsiteSections] = useState<string[]>(
     [],
@@ -972,8 +974,32 @@ export default function PortalPublicationsPage() {
   return (
     <PortalShell
       title="Publications"
-      description="Manage publication records, visibility, featured status, and thumbnail images."
+      description="Manage journal publications and conference presentations for the public website."
     >
+      <nav aria-label="Publication management" className="mb-8 flex flex-wrap gap-2 text-sm font-semibold">
+        {(["journal", "conference"] as const).map((section) => (
+          <button
+            key={section}
+            type="button"
+            aria-pressed={activeSection === section}
+            disabled={saving || uploadingId !== null}
+            onClick={() => setActiveSection(section)}
+            className={"nav-link rounded-md px-4 py-2 focus-visible:outline-2 focus-visible:outline-brand" + (activeSection === section ? " nav-link-active" : "")}
+          >
+            {section === "journal" ? "Journal" : "Conference"}
+          </button>
+        ))}
+      </nav>
+      {activeSection === "conference" ? (
+        loading ? (
+          <p className="portal-card rounded-md border border-line p-5 text-sm text-muted">Loading conference tools...</p>
+        ) : userCanManagePublications && currentUserId ? (
+          <ConferenceManagement currentUserId={currentUserId} />
+        ) : (
+          <p role="alert" className="rounded-md bg-accent-soft px-4 py-3 text-sm font-medium text-accent">You do not have permission to manage publications.</p>
+        )
+      ) : (
+        <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">
@@ -1338,6 +1364,8 @@ export default function PortalPublicationsPage() {
           </section>
         </div>
       ) : null}
+        </>
+      )}
     </PortalShell>
   );
 }

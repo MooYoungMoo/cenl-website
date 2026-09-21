@@ -75,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route(siteUrl, "/publications", "monthly", 0.8),
     route(siteUrl, "/publications/papers", "monthly", 0.8),
     route(siteUrl, "/publications/patents", "yearly", 0.5),
+    route(siteUrl, "/publications/conferences", "monthly", 0.6),
     route(siteUrl, "/news", "weekly", 0.7),
     route(siteUrl, "/contact", "monthly", 0.7),
   ];

@@ -9,6 +9,7 @@ import {
   History,
   Mail,
   Microscope,
+  MicVocal,
   Newspaper,
   ScrollText,
   Settings,
@@ -495,15 +496,21 @@ export const latestPublications = publicationItems;
 export const publicationSections: IconLink[] = [
   {
     href: "/publications/papers",
-    title: "Papers",
-    description: "Journal articles, conference papers, and manuscript placeholders.",
+    title: "Journal",
+    description: "Journal articles and manuscript records.",
     icon: FileText,
   },
   {
     href: "/publications/patents",
-    title: "Patents",
+    title: "Patent",
     description: "Filed, pending, and disclosed intellectual property placeholders.",
     icon: ScrollText,
+  },
+  {
+    href: "/publications/conferences",
+    title: "Conference",
+    description: "International and domestic conference presentations.",
+    icon: MicVocal,
   },
 ];
 

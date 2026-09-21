@@ -8,7 +8,7 @@ import { publicationSections } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "Publications",
   description:
-    "Papers and patents from the ChemoElectronic Nanomaterials Lab.",
+    "Journal publications, patents, and conference presentations from the ChemoElectronic Nanomaterials Lab.",
 };
 
 export default function PublicationsPage() {
@@ -16,12 +16,12 @@ export default function PublicationsPage() {
     <div className="pb-16">
       <PageHero
         eyebrow="Publications"
-        title="Papers and patents from CENL"
+        title="Publications from CENL"
       />
       <section className="mx-auto max-w-7xl px-6">
         <CoverCarousel />
       </section>
-      <section className="mx-auto grid max-w-5xl gap-6 px-6 pt-10 md:grid-cols-2">
+      <section className="mx-auto grid max-w-5xl gap-6 px-6 pt-10 md:grid-cols-3">
         {publicationSections.map((section) => {
           const Icon = section.icon;
           return (
