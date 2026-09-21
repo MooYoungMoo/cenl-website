@@ -163,9 +163,22 @@ export function ConferenceManagement({ currentUserId }: { currentUserId: string 
           </span>
         </label>
         <label className="grid gap-1 text-sm font-medium text-muted">
+          <span>Conference Date</span>
+          <input
+            type="date"
+            required
+            min="0001-01-01"
+            max="9999-12-31"
+            className={inputClass}
+            value={form.conferenceDate}
+            onChange={(event) => setForm((current) => ({ ...current, conferenceDate: event.target.value }))}
+          />
+          <span className="text-xs font-normal">First day of the conference; used for newest-first sorting.</span>
+        </label>
+        <label className="grid gap-1 text-sm font-medium text-muted">
           <span>Display order</span>
           <input type="number" step="1" min="-2147483648" max="2147483647" className={inputClass} value={form.displayOrder} onChange={(event) => setForm((current) => ({ ...current, displayOrder: event.target.value }))} />
-          <span className="text-xs font-normal">Higher numbers appear first; newest entries break ties.</span>
+          <span className="text-xs font-normal">For conferences on the same date, lower numbers appear first.</span>
         </label>
         <label className="flex items-center gap-2 text-sm font-medium text-muted">
           <input type="checkbox" className="h-4 w-4 rounded border-line" checked={form.isVisible} onChange={(event) => setForm((current) => ({ ...current, isVisible: event.target.checked }))} />
@@ -243,7 +256,7 @@ export function ConferenceManagement({ currentUserId }: { currentUserId: string 
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1 basis-64">
                       <p className="break-words text-sm leading-7"><span className="font-medium text-brand">[{entry.presentation_type}]</span>{" "}{entry.entry_text}</p>
-                      <p className="mt-1 text-xs text-muted">{entry.category} / Display order: {entry.display_order}</p>
+                      <p className="mt-1 text-xs text-muted">{entry.category} / Conference Date: {entry.conference_date} / Display order: {entry.display_order}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" disabled={saving || loading} onClick={() => void handleToggleVisibility(entry)} className="rounded-md border border-line px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-brand-soft disabled:opacity-60">{entry.is_visible ? "Visible" : "Hidden"}</button>

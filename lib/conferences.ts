@@ -10,6 +10,7 @@ export type ConferenceEntry = {
   category: ConferenceCategory;
   presentation_type: PresentationType;
   entry_text: string;
+  conference_date: string;
   display_order: number;
 };
 
@@ -24,6 +25,7 @@ export type ConferenceForm = {
   category: ConferenceCategory;
   presentationType: PresentationType;
   entryText: string;
+  conferenceDate: string;
   displayOrder: string;
   isVisible: boolean;
 };
@@ -32,18 +34,20 @@ export const emptyConferenceForm: ConferenceForm = {
   category: "International",
   presentationType: "Oral",
   entryText: "",
+  conferenceDate: "",
   displayOrder: "0",
   isVisible: true,
 };
 
 export const conferenceSelect =
-  "id, category, presentation_type, entry_text, display_order, is_visible, created_by, created_at, updated_at";
+  "id, category, presentation_type, entry_text, conference_date, display_order, is_visible, created_by, created_at, updated_at";
 
 export function toConferenceForm(entry: SupabaseConference): ConferenceForm {
   return {
     category: entry.category,
     presentationType: entry.presentation_type,
     entryText: entry.entry_text,
+    conferenceDate: entry.conference_date,
     displayOrder: String(entry.display_order),
     isVisible: entry.is_visible,
   };
@@ -54,6 +58,7 @@ export function getConferencePayload(form: ConferenceForm) {
     category: form.category,
     presentation_type: form.presentationType,
     entry_text: form.entryText.replace(/\s+/g, " ").trim(),
+    conference_date: form.conferenceDate.trim(),
     display_order: form.displayOrder.trim() ? Number(form.displayOrder) : 0,
     is_visible: form.isVisible,
   };
@@ -66,6 +71,18 @@ export function validateConferenceForm(form: ConferenceForm) {
   }
   if (!presentationTypes.includes(payload.presentation_type)) {
     return "Choose Keynote, Invited, Oral, or Poster.";
+  }
+  if (!payload.conference_date) {
+    return "Conference Date is required.";
+  }
+  const date = new Date(payload.conference_date + "T00:00:00Z");
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(payload.conference_date) ||
+    payload.conference_date.startsWith("0000-") ||
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== payload.conference_date
+  ) {
+    return "Conference Date must be a valid date.";
   }
   if (!payload.entry_text) {
     return "Conference information is required.";
@@ -99,8 +116,8 @@ export async function fetchConferences() {
   const { data, error } = await supabase
     .from("conferences")
     .select(conferenceSelect)
-    .order("display_order", { ascending: false })
-    .order("created_at", { ascending: false })
+    .order("conference_date", { ascending: false })
+    .order("display_order", { ascending: true })
     .order("id", { ascending: true });
   if (error) throw error;
   return (data ?? []) as SupabaseConference[];
@@ -109,10 +126,10 @@ export async function fetchConferences() {
 export async function fetchVisibleConferences() {
   const { data, error } = await supabase
     .from("conferences")
-    .select("id, category, presentation_type, entry_text, display_order")
+    .select("id, category, presentation_type, entry_text, conference_date, display_order")
     .eq("is_visible", true)
-    .order("display_order", { ascending: false })
-    .order("created_at", { ascending: false })
+    .order("conference_date", { ascending: false })
+    .order("display_order", { ascending: true })
     .order("id", { ascending: true });
   if (error) throw error;
   return (data ?? []) as ConferenceEntry[];

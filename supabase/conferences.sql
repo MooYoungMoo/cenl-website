@@ -1,6 +1,8 @@
 -- Run this entire file in the connected project's Supabase SQL Editor.
 -- Uses the existing profiles and website_management_permissions tables.
 -- Does not change publications, patents, or their policies/data.
+-- On existing installations, conference_date must already be added/backfilled.
+-- Rerunning updates Conference constraints/grants without replacing any records.
 begin;
 
 create table if not exists public.conferences (
@@ -8,8 +10,8 @@ create table if not exists public.conferences (
   category text not null check (category in ('International', 'Domestic')),
   presentation_type text not null
     check (presentation_type in ('Keynote', 'Invited', 'Oral', 'Poster')),
-  entry_text text not null
-    check (entry_text ~ '[^[:space:]]' and entry_text !~ E'[\r\n]'),
+  entry_text text not null,
+  conference_date date not null,
   display_order integer not null default 0,
   is_visible boolean not null default true,
   created_by uuid default auth.uid() references auth.users(id) on delete set null,
@@ -17,8 +19,19 @@ create table if not exists public.conferences (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists conferences_display_order_idx
-  on public.conferences (display_order desc, created_at desc, id);
+-- Replace the original named check on existing tables as well as new ones.
+-- Match the literal <br> token, never a character class containing b or r.
+alter table public.conferences
+  drop constraint if exists conferences_entry_text_check;
+alter table public.conferences
+  add constraint conferences_entry_text_check check (
+    entry_text ~ '[^[:space:]]'
+    and entry_text !~ E'[\r\n]'
+    and entry_text !~ '<br>'
+  );
+
+create index if not exists conferences_date_order_idx
+  on public.conferences (conference_date desc, display_order asc, id);
 
 -- Match Publications access, including Portal approval and delegated access.
 -- No caller-supplied user ID: always check the authenticated user.
@@ -68,12 +81,12 @@ create trigger conferences_updated_at
 alter table public.conferences enable row level security;
 
 revoke all on public.conferences from public, anon, authenticated;
-grant select (id, category, presentation_type, entry_text, display_order,
+grant select (id, category, presentation_type, entry_text, conference_date, display_order,
   is_visible, created_at) on public.conferences to anon;
 grant select, delete on public.conferences to authenticated;
-grant insert (category, presentation_type, entry_text, display_order,
+grant insert (category, presentation_type, entry_text, conference_date, display_order,
   is_visible, created_by) on public.conferences to authenticated;
-grant update (category, presentation_type, entry_text, display_order,
+grant update (category, presentation_type, entry_text, conference_date, display_order,
   is_visible) on public.conferences to authenticated;
 
 drop policy if exists conferences_public_read on public.conferences;
