@@ -29,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geist.variable} ${notoSansKr.variable}`}>
-        <div className="relative min-h-screen overflow-x-hidden">
+        <div className="relative min-h-screen overflow-x-clip">
           <PublicBackground />
           <div className="relative z-10">
             <SiteHeader />
